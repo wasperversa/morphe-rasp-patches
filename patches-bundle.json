@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-02T12:12:46",
-  "description": "## 1.0.0 (2026-12-02)\n\n### ✨ New Features\n\n* Disable RASP for Vi App ([9fef632](https://github.com/wasperversa/morphe-rasp-patches/commit/9fef632cfb0fcd830da9bede6a807d46f107cda4))",
-  "download_url": "https://github.com/wasperversa/morphe-rasp-patches/releases/download/v1.0.0/patches-1.0.0.mpp",
+  "created_at": "2026-12-02T14:26:52",
+  "description": "## [1.0.1-dev.1](https://github.com/wasperversa/morphe-rasp-patches/compare/v1.0.0...v1.0.1-dev.1) (2026-12-02)\n\n### 🐛 Bug Fixes\n\n* declare workflow_dispatch input type for Forgejo ([38522b3](https://github.com/wasperversa/morphe-rasp-patches/commit/38522b334caab5e6ba82e38ab9f2ad1ae1987ff4))",
+  "download_url": "https://github.com/wasperversa/morphe-rasp-patches/releases/download/v1.0.1-dev.1/patches-1.0.1-dev.1.mpp",
   "signature_download_url": "",
-  "version": "1.0.0"
+  "version": "1.0.1-dev.1"
 }
