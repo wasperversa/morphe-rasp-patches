@@ -10,17 +10,16 @@ plugins {
     alias(libs.plugins.animalsniffer)
 }
 
-group = "app.template"
+group = "app.wasperversa"
 
 patches {
-    // TODO: Update this section with your project details.
     about {
-        name = "UserXYZ Patches"
-        description = "Patches for apps I like"
-        source = "git@github.com:UserXYZ/morphe-patches.git"
-        author = "Awesome dev"
+        name = "RASP Bypass Patches"
+        description = "Disables false-positive RASP checks (root/USB-debug/env-tamper detection) in apps that block legitimate dev setups."
+        source = "https://github.com/wasperversa/morphe-rasp-patches.git"
+        author = "wasperversa"
         contact = "na"
-        website = "na"
+        website = "https://github.com/wasperversa/morphe-rasp-patches"
         license = "GPLv3"
     }
 }
