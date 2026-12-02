@@ -1,3 +1,9 @@
+## [1.0.2-dev.1](https://github.com/wasperversa/morphe-rasp-patches/compare/v1.0.1...v1.0.2-dev.1) (2026-12-02)
+
+### 🐛 Bug Fixes
+
+* trigger Codeberg mirror on branch push, not tag push ([e556f16](https://github.com/wasperversa/morphe-rasp-patches/commit/e556f168da1ce3bd827309126ab263104e73475c))
+
 ## [1.0.1](https://github.com/wasperversa/morphe-rasp-patches/compare/v1.0.0...v1.0.1) (2026-12-02)
 
 ### 🐛 Bug Fixes
