@@ -1,8 +1,13 @@
 # Mirrors an already-published GitHub release onto Codeberg, so the patch bundle stays
 # downloadable here even if GitHub is unavailable. This does NOT run semantic-release or cut
 # its own version: GitHub's .github/workflows/release.yml is the only place versions are decided
-# (avoids this mirror's git history ever diverging from GitHub's). It only triggers on a version
-# tag (created by that GitHub release) and rebuilds + republishes the exact same tagged commit.
+# (avoids this mirror's git history ever diverging from GitHub's). It rebuilds + republishes
+# whatever version is on the pushed commit's gradle.properties.
+#
+# Triggers on push to main/dev (not on the release tag itself): Codeberg Actions does not fire
+# push events for tag-only pushes (confirmed empirically - neither `git push --tags` nor pushing
+# a single tag ref individually produced a `push` trigger_event here), so this reacts to the
+# branch push that carries the already-tagged release commit instead.
 #
 # Android SDK setup step adapted from https://codeberg.org/hoodles/morphe-patches (GPL-3.0),
 # .forgejo/workflows/release.yml.
@@ -16,13 +21,14 @@ name: Release mirror
 
 on:
   push:
-    tags:
-      - 'v*'
+    branches:
+      - main
+      - dev
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Existing tag to rebuild and (re)publish, e.g. v1.0.0'
-        required: true
+        description: 'Existing tag to rebuild and (re)publish, e.g. v1.0.0 (leave blank to use the pushed commit'"'"'s gradle.properties version)'
+        required: false
         type: string
 
 jobs:
@@ -33,7 +39,17 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.tag || github.ref_name }}
+          ref: ${{ inputs.tag || github.sha }}
+
+      - name: Determine version tag
+        id: version
+        run: |
+          if [ -n "${{ inputs.tag }}" ]; then
+            echo "tag=${{ inputs.tag }}" >> "$GITHUB_OUTPUT"
+          else
+            v=$(sed -n 's/^version = //p' gradle.properties)
+            echo "tag=v$v" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Setup Java
         uses: https://github.com/actions/setup-java@v5.6.0
@@ -69,7 +85,7 @@ jobs:
       - name: Publish release and upload asset
         env:
           TOKEN: ${{ secrets.RELEASE_TOKEN }}
-          TAG: ${{ inputs.tag || github.ref_name }}
+          TAG: ${{ steps.version.outputs.tag }}
         run: |
           mpp_file=$(ls patches/build/libs/patches-*.mpp | grep -v -- '-sources\|-javadoc' | head -n1)
           if [ -z "$mpp_file" ]; then
