@@ -1,3 +1,9 @@
+## [1.0.3](https://github.com/wasperversa/morphe-rasp-patches/compare/v1.0.2...v1.0.3) (2026-12-02)
+
+### 🐛 Bug Fixes
+
+* correct YAML escaping in workflow_dispatch input description ([1f2eb2e](https://github.com/wasperversa/morphe-rasp-patches/commit/1f2eb2e29991b22bad1167d66d12702768fdc6b8))
+
 ## [1.0.2](https://github.com/wasperversa/morphe-rasp-patches/compare/v1.0.1...v1.0.2) (2026-12-02)
 
 ### 🐛 Bug Fixes
