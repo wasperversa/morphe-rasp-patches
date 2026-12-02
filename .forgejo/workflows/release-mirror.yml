@@ -23,6 +23,7 @@ on:
       tag:
         description: 'Existing tag to rebuild and (re)publish, e.g. v1.0.0'
         required: true
+        type: string
 
 jobs:
   mirror:
