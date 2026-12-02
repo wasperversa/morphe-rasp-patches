@@ -1,3 +1,9 @@
+## [1.0.1-dev.1](https://github.com/wasperversa/morphe-rasp-patches/compare/v1.0.0...v1.0.1-dev.1) (2026-12-02)
+
+### 🐛 Bug Fixes
+
+* declare workflow_dispatch input type for Forgejo ([38522b3](https://github.com/wasperversa/morphe-rasp-patches/commit/38522b334caab5e6ba82e38ab9f2ad1ae1987ff4))
+
 ## 1.0.0 (2026-12-02)
 
 ### ✨ New Features
