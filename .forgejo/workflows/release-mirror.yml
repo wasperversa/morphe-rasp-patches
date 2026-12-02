@@ -27,7 +27,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Existing tag to rebuild and (re)publish, e.g. v1.0.0 (leave blank to use the pushed commit'"'"'s gradle.properties version)'
+        description: 'Existing tag to rebuild and (re)publish, e.g. v1.0.0 (leave blank to use the pushed commit''s gradle.properties version)'
         required: false
         type: string
 
