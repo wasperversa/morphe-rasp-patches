@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-02T17:35:39",
-  "description": "## [1.0.1](https://github.com/wasperversa/morphe-rasp-patches/compare/v1.0.0...v1.0.1) (2026-12-02)\n\n### 🐛 Bug Fixes\n\n* declare workflow_dispatch input type for Forgejo ([38522b3](https://github.com/wasperversa/morphe-rasp-patches/commit/38522b334caab5e6ba82e38ab9f2ad1ae1987ff4))\n* don't clean the build dir after building the patch bundle ([f32517a](https://github.com/wasperversa/morphe-rasp-patches/commit/f32517ade772e0d6cbed7174362239d29f4aca37))",
-  "download_url": "https://github.com/wasperversa/morphe-rasp-patches/releases/download/v1.0.1/patches-1.0.1.mpp",
+  "created_at": "2026-12-02T17:49:39",
+  "description": "## [1.0.2-dev.2](https://github.com/wasperversa/morphe-rasp-patches/compare/v1.0.2-dev.1...v1.0.2-dev.2) (2026-12-02)\n\n### 🐛 Bug Fixes\n\n* only publish when HEAD is actually the tagged release commit ([ce2e5bd](https://github.com/wasperversa/morphe-rasp-patches/commit/ce2e5bddc7b381f2deddd4552d31bffb8d1dd4ac))",
+  "download_url": "https://github.com/wasperversa/morphe-rasp-patches/releases/download/v1.0.2-dev.2/patches-1.0.2-dev.2.mpp",
   "signature_download_url": "",
-  "version": "1.0.1"
+  "version": "1.0.2-dev.2"
 }

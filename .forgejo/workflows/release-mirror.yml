@@ -1,8 +1,13 @@
 # Mirrors an already-published GitHub release onto Codeberg, so the patch bundle stays
 # downloadable here even if GitHub is unavailable. This does NOT run semantic-release or cut
 # its own version: GitHub's .github/workflows/release.yml is the only place versions are decided
-# (avoids this mirror's git history ever diverging from GitHub's). It only triggers on a version
-# tag (created by that GitHub release) and rebuilds + republishes the exact same tagged commit.
+# (avoids this mirror's git history ever diverging from GitHub's). It rebuilds + republishes
+# whatever version is on the pushed commit's gradle.properties.
+#
+# Triggers on push to main/dev (not on the release tag itself): Codeberg Actions does not fire
+# push events for tag-only pushes (confirmed empirically - neither `git push --tags` nor pushing
+# a single tag ref individually produced a `push` trigger_event here), so this reacts to the
+# branch push that carries the already-tagged release commit instead.
 #
 # Android SDK setup step adapted from https://codeberg.org/hoodles/morphe-patches (GPL-3.0),
 # .forgejo/workflows/release.yml.
@@ -16,13 +21,14 @@ name: Release mirror
 
 on:
   push:
-    tags:
-      - 'v*'
+    branches:
+      - main
+      - dev
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Existing tag to rebuild and (re)publish, e.g. v1.0.0'
-        required: true
+        description: 'Existing tag to rebuild and (re)publish, e.g. v1.0.0 (leave blank to use the pushed commit'"'"'s gradle.properties version)'
+        required: false
         type: string
 
 jobs:
@@ -33,15 +39,41 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.tag || github.ref_name }}
+          ref: ${{ inputs.tag || github.sha }}
+          fetch-depth: 0
+
+      - name: Determine version tag
+        id: version
+        run: |
+          if [ -n "${{ inputs.tag }}" ]; then
+            echo "tag=${{ inputs.tag }}" >> "$GITHUB_OUTPUT"
+          else
+            v=$(sed -n 's/^version = //p' gradle.properties)
+            echo "tag=v$v" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Verify this is the tagged release commit
+        run: |
+          tag="${{ steps.version.outputs.tag }}"
+          tag_sha=$(git rev-parse "refs/tags/$tag^{commit}" 2>/dev/null || true)
+          head_sha=$(git rev-parse HEAD)
+          if [ -z "$tag_sha" ]; then
+            echo "::notice::Tag $tag isn't synced here yet - skipping publish for this push."
+            echo "skip=true" >> "$GITHUB_ENV"
+          elif [ "$tag_sha" != "$head_sha" ]; then
+            echo "::notice::HEAD ($head_sha) is not tag $tag's commit ($tag_sha) - this push isn't a release, skipping publish."
+            echo "skip=true" >> "$GITHUB_ENV"
+          fi
 
       - name: Setup Java
+        if: env.skip != 'true'
         uses: https://github.com/actions/setup-java@v5.6.0
         with:
           distribution: 'temurin'
           java-version: '21'
 
       - name: Setup Android SDK
+        if: env.skip != 'true'
         run: |
           export ANDROID_HOME="$HOME/android-sdk"
           mkdir -p "$ANDROID_HOME/cmdline-tools"
@@ -52,6 +84,7 @@ jobs:
           echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
 
       - name: Configure GitHub Packages credentials
+        if: env.skip != 'true'
         env:
           GPR_USER: ${{ secrets.GPR_USER }}
           GPR_KEY: ${{ secrets.GPR_KEY }}
@@ -64,12 +97,15 @@ jobs:
           } >> "$gradle_home/gradle.properties"
 
       - name: Build patch bundle
+        if: env.skip != 'true'
         run: ./gradlew :patches:buildAndroid --no-daemon
 
       - name: Publish release and upload asset
+        if: env.skip != 'true'
         env:
           TOKEN: ${{ secrets.RELEASE_TOKEN }}
-          TAG: ${{ inputs.tag || github.ref_name }}
+          TAG: ${{ steps.version.outputs.tag }}
+          SHA: ${{ github.sha }}
         run: |
           mpp_file=$(ls patches/build/libs/patches-*.mpp | grep -v -- '-sources\|-javadoc' | head -n1)
           if [ -z "$mpp_file" ]; then
@@ -86,8 +122,8 @@ jobs:
           if [ -z "$release_id" ]; then
             release_id=$(curl -sS -X POST "$api/releases" \
               -H "Authorization: token $TOKEN" -H "Content-Type: application/json" \
-              -d "$(jq -n --arg tag "$TAG" --arg name "$TAG" \
-                '{tag_name: $tag, name: $name, body: "Mirrored from the GitHub release of the same tag.", draft: false, prerelease: ($tag | test("-"))}')" \
+              -d "$(jq -n --arg tag "$TAG" --arg name "$TAG" --arg sha "$SHA" \
+                '{tag_name: $tag, target_commitish: $sha, name: $name, body: "Mirrored from the GitHub release of the same tag.", draft: false, prerelease: ($tag | test("-"))}')" \
               | jq -r '.id')
           fi
 
