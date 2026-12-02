@@ -64,7 +64,7 @@ jobs:
           } >> "$gradle_home/gradle.properties"
 
       - name: Build patch bundle
-        run: ./gradlew :patches:buildAndroid clean --no-daemon
+        run: ./gradlew :patches:buildAndroid --no-daemon
 
       - name: Publish release and upload asset
         env:
